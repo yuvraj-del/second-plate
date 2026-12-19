@@ -38,6 +38,17 @@ def test_profile_request_carries_location_and_properties():
                      "properties": {"diet": "halal"}}
 
 
+def test_person_without_an_email_is_identified_by_id():
+    seen = []
+    k = client(lambda r: seen.append(json.loads(r.content)["data"]["attributes"])
+               or httpx.Response(202))
+    k.track("Deal Claimed", "demo-ava", {}, unique_id="x")
+    k.upsert_profile("demo-ava", {"diet": None}, first_name="Ava")
+    assert seen[0]["profile"]["data"]["attributes"] == {"external_id": "demo-ava"}
+    assert seen[1] == {"external_id": "demo-ava", "first_name": "Ava",
+                       "properties": {"diet": None}}
+
+
 def test_rate_limited_request_waits_as_told_then_retries():
     replies = [httpx.Response(429, headers={"Retry-After": "3"}), httpx.Response(202)]
     waits = []

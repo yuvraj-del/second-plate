@@ -8,10 +8,13 @@ CUISINES = ["thai", "mexican", "italian", "indian"]
 
 
 def subscribers(demo_email=None):
-    """example.com is reserved for documentation, so no fake address reaches a real inbox."""
+    """Fake people get an ID and no email, so nothing can ever be emailed to them.
+
+    (Klaviyo accepts events for @example.com addresses but silently drops them.)
+    """
     rng = np.random.default_rng(11)
     people = [{
-        "email": f"{name.lower()}@example.com", "name": name, "zip": "47906",
+        "person": f"demo-{name.lower()}", "name": name, "zip": "47906",
         "latitude": round(float(rng.normal(40.425, 0.012)), 4),
         "longitude": round(float(rng.normal(-86.908, 0.015)), 4),
         "deal_radius_miles": int(rng.integers(1, 5)),
@@ -21,7 +24,7 @@ def subscribers(demo_email=None):
     } for name in NAMES]
     if demo_email:
         people.insert(0, {
-            "email": demo_email, "name": "Demo inbox", "zip": "47906", "latitude": 40.4237,
+            "person": demo_email, "name": "Demo inbox", "zip": "47906", "latitude": 40.4237,
             "longitude": -86.9212, "deal_radius_miles": 5, "diet": None,
             "favorite_cuisines": ["thai"], "demo_recipient": True})
     return people

@@ -69,6 +69,10 @@ The app runs without a Klaviyo key, but no messages go out. To connect Klaviyo:
    `demo_recipient` is true, so only your own inbox is emailed. Add an email that uses the
    event properties, then set the flow live.
 
+The 24 fake subscribers have an ID and a name but no email address, so they cannot be emailed.
+Klaviyo accepts events for `@example.com` addresses but silently drops them, so those do not
+work as test data.
+
 Each person is messaged once a day. To start over, stop the app and delete `second_plate.db`.
 The console has no login, so keep it on your own machine.
 

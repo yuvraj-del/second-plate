@@ -9,12 +9,13 @@ from second_plate.data.subscribers import subscribers
 def seed_profiles(klaviyo, people):
     for p in people:
         klaviyo.upsert_profile(
-            p["email"],
+            p["person"],
             {"deal_radius_miles": p["deal_radius_miles"], "diet": p["diet"],
              "favorite_cuisines": p["favorite_cuisines"],
              "demo_recipient": p["demo_recipient"]},  # the flow must filter on this
             location={"zip": p["zip"], "latitude": str(p["latitude"]),
-                      "longitude": str(p["longitude"])})
+                      "longitude": str(p["longitude"])},
+            first_name=None if p["demo_recipient"] else p["name"])
 
 
 def _properties(offer):
@@ -26,7 +27,7 @@ def _properties(offer):
 def send_offers(klaviyo, store, base_url, day):
     """Send the day's waiting offers. Older ones are past pickup, so they are never sent."""
     for offer in store.unsent_offers(day):
-        klaviyo.track("Surplus Deal Available", offer["email"], {
+        klaviyo.track("Surplus Deal Available", offer["person"], {
             **_properties(offer), "meals_available": offer["meals_left"],
             "claim_url": f"{base_url}/claim/{offer['token']}",
         }, unique_id=f"offer-{offer['token']}")
@@ -35,10 +36,10 @@ def send_offers(klaviyo, store, base_url, day):
 
 def send_claims(klaviyo, store):
     for offer in store.unsynced_claims():
-        klaviyo.track("Deal Claimed", offer["email"], _properties(offer),
+        klaviyo.track("Deal Claimed", offer["person"], _properties(offer),
                       unique_id=f"claim-{offer['token']}")
-        klaviyo.upsert_profile(offer["email"],
-                               {"meals_saved": store.meals_saved_by(offer["email"])})
+        klaviyo.upsert_profile(offer["person"],
+                               {"meals_saved": store.meals_saved_by(offer["person"])})
         store.mark_claim_synced(offer["token"])
 
 

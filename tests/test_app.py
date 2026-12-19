@@ -44,6 +44,11 @@ def web(net, store):
     return TestClient(create_app(store, klaviyo, "http://testserver"))
 
 
+def who(event):
+    [(_, person)] = event["profile"]["data"]["attributes"].items()
+    return person
+
+
 def first_claim_path(net):
     return net.events("Surplus Deal Available")[0]["properties"]["claim_url"].removeprefix(
         "http://testserver")
@@ -52,8 +57,8 @@ def first_claim_path(net):
 def test_forecast_sends_each_person_at_most_one_complete_deal(web, net):
     assert web.post("/forecast").status_code == 200
     sent = net.events("Surplus Deal Available")
-    emails = [e["profile"]["data"]["attributes"]["email"] for e in sent]
-    assert sent and len(emails) == len(set(emails))
+    people = [who(e) for e in sent]
+    assert sent and len(people) == len(set(people))
     assert {"restaurant", "items", "original_price", "deal_price", "pickup_until",
             "claim_url", "meals_available"} <= set(sent[0]["properties"])
 
@@ -110,7 +115,7 @@ DEAL = {"restaurant_id": "r1", "restaurant": "Demo Bistro", "item": "Pad Thai",
 
 
 def test_cannot_claim_more_meals_than_exist(store):
-    store.save(OLD_DAY, [DEAL], [("a@example.com", DEAL), ("b@example.com", DEAL)])
+    store.save(OLD_DAY, [DEAL], [("demo-a", DEAL), ("demo-b", DEAL)])
     first, second = [o["token"] for o in store.offers(OLD_DAY)]
     assert store.claim(first, OLD_DAY) == "claimed"
     assert store.claim(second, OLD_DAY) == "sold_out"
@@ -118,7 +123,7 @@ def test_cannot_claim_more_meals_than_exist(store):
 
 
 def test_offer_from_an_earlier_day_cannot_be_claimed(web, store):
-    store.save(OLD_DAY, [DEAL], [("a@example.com", DEAL)])
+    store.save(OLD_DAY, [DEAL], [("demo-a", DEAL)])
     path = f"/claim/{store.offers(OLD_DAY)[0]['token']}"
     assert "This deal has ended" in web.get(path).text
     assert "This deal has ended" in web.post(path).text
@@ -126,11 +131,10 @@ def test_offer_from_an_earlier_day_cannot_be_claimed(web, store):
 
 
 def test_offer_from_an_earlier_day_is_never_sent_late(web, net, store):
-    store.save(OLD_DAY, [DEAL], [("old@example.com", DEAL)])
+    store.save(OLD_DAY, [DEAL], [("demo-old", DEAL)])
     web.post("/forecast")
-    emails = [e["profile"]["data"]["attributes"]["email"]
-              for e in net.events("Surplus Deal Available")]
-    assert emails and "old@example.com" not in emails
+    people = [who(e) for e in net.events("Surplus Deal Available")]
+    assert people and "demo-old" not in people
 
 
 def test_unknown_claim_link_is_404(web):
@@ -145,12 +149,12 @@ def test_console_works_without_an_api_key(store):
     assert re.search(r"/claim/\w+", page)
 
 
-def test_only_the_developers_profile_is_marked_to_receive_email(net):
+def test_only_the_developer_can_receive_email(net):
     people = subscribers("dev@mydomain.test")
     seed_profiles(Klaviyo("k", transport=httpx.MockTransport(net)), people)
     profiles = [b["attributes"] for b in net.bodies]
     assert 20 <= len(profiles) <= 50
-    real = [p["email"] for p in profiles if p["properties"]["demo_recipient"]]
-    assert real == ["dev@mydomain.test"]
-    assert all(p["email"].endswith("@example.com") for p in profiles if p["email"] not in real)
+    assert [p["email"] for p in profiles if "email" in p] == ["dev@mydomain.test"]
+    assert [p["email"] for p in profiles if p["properties"]["demo_recipient"]] == ["dev@mydomain.test"]
+    assert len({p.get("external_id") for p in profiles}) == len(profiles)
     assert all(isinstance(p["location"]["latitude"], str) for p in profiles)

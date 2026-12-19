@@ -11,12 +11,12 @@ CREATE TABLE IF NOT EXISTS deals (
     meals_left INTEGER NOT NULL CHECK (meals_left >= 0), pickup_until TEXT NOT NULL,
     UNIQUE (day, restaurant_id, item));
 CREATE TABLE IF NOT EXISTS offers (
-    token TEXT PRIMARY KEY, day TEXT NOT NULL, email TEXT NOT NULL,
+    token TEXT PRIMARY KEY, day TEXT NOT NULL, person TEXT NOT NULL,
     deal_id INTEGER NOT NULL REFERENCES deals(id),
     sent INTEGER NOT NULL DEFAULT 0, claimed INTEGER NOT NULL DEFAULT 0,
-    claim_synced INTEGER NOT NULL DEFAULT 0, UNIQUE (day, email));
+    claim_synced INTEGER NOT NULL DEFAULT 0, UNIQUE (day, person));
 """
-OFFER = """SELECT o.token, o.day, o.email, o.sent, o.claimed, d.restaurant, d.item, d.original_price,
+OFFER = """SELECT o.token, o.day, o.person, o.sent, o.claimed, d.restaurant, d.item, d.original_price,
     d.deal_price, d.meals_available, d.meals_left, d.pickup_until
     FROM offers o JOIN deals d ON d.id = o.deal_id """
 
@@ -41,7 +41,7 @@ class Store:
             db.execute(sql, args)
 
     def save(self, day, deals, offers):
-        """Save a day's deals and (email, deal) offers. Anything already saved is kept as is."""
+        """Save a day's deals and (person, deal) offers. Anything already saved is kept as is."""
         with closing(self._connect()) as db, db:
             for d in deals:
                 db.execute(
@@ -51,11 +51,11 @@ class Store:
                     (day, d["restaurant_id"], d["restaurant"], d["item"], d["original_price"],
                      d["deal_price"], d["meals_available"], d["meals_available"],
                      d["pickup_until"]))
-            for email, d in offers:
+            for person, d in offers:
                 db.execute(
-                    "INSERT OR IGNORE INTO offers (token, day, email, deal_id) SELECT ?,?,?,id"
+                    "INSERT OR IGNORE INTO offers (token, day, person, deal_id) SELECT ?,?,?,id"
                     " FROM deals WHERE day = ? AND restaurant_id = ? AND item = ?",
-                    (secrets.token_hex(16), day, email, day, d["restaurant_id"], d["item"]))
+                    (secrets.token_hex(16), day, person, day, d["restaurant_id"], d["item"]))
 
     def deals(self, day):
         return self._query("SELECT * FROM deals WHERE day = ? ORDER BY meals_available DESC", (day,))
@@ -95,9 +95,9 @@ class Store:
             db.execute("UPDATE offers SET claimed = 1 WHERE token = ?", (token,))
             return "claimed"
 
-    def meals_saved_by(self, email):
-        return self._query("SELECT COUNT(*) n FROM offers WHERE email = ? AND claimed = 1",
-                           (email,))[0]["n"]
+    def meals_saved_by(self, person):
+        return self._query("SELECT COUNT(*) n FROM offers WHERE person = ? AND claimed = 1",
+                           (person,))[0]["n"]
 
     def stats(self):
         row = self._query("SELECT COUNT(*) offers, COALESCE(SUM(o.claimed), 0) meals_saved,"

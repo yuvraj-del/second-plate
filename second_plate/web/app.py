@@ -50,8 +50,8 @@ def create_app(store, klaviyo, base_url):
     @app.get("/")
     def console(request: Request):
         day = date.today().isoformat()
-        people = {p["email"]: p["name"] for p in subscribers(DEMO_EMAIL)}
-        offers = [{**o, "name": people.get(o["email"], "Subscriber")} for o in store.offers(day)]
+        people = {p["person"]: p["name"] for p in subscribers(DEMO_EMAIL)}
+        offers = [{**o, "name": people.get(o["person"], "Subscriber")} for o in store.offers(day)]
         return templates.TemplateResponse(request, "console.html", {
             "deals": store.deals(day), "offers": offers, "stats": store.stats(),
             "connected": klaviyo is not None,
@@ -62,8 +62,8 @@ def create_app(store, klaviyo, base_url):
         day = date.today()
         deals = make_deals(run_forecast(day), datetime.combine(day, CUTOFF),
                            datetime.combine(day, CLOSE))
-        matched = [(p["email"], best_deal_for(p, deals)) for p in subscribers(DEMO_EMAIL)]
-        store.save(day.isoformat(), deals, [(email, deal) for email, deal in matched if deal])
+        matched = [(p["person"], best_deal_for(p, deals)) for p in subscribers(DEMO_EMAIL)]
+        store.save(day.isoformat(), deals, [(person, deal) for person, deal in matched if deal])
         sync(lambda: send_offers(klaviyo, store, base_url, day.isoformat()),
              lambda: send_claims(klaviyo, store))
         return RedirectResponse("/", status_code=303)
