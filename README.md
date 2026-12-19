@@ -1,0 +1,80 @@
+# Second Plate
+
+Restaurants prep food in the morning and throw away what does not sell. Second Plate predicts
+at 2 PM what each kitchen will have left at close, turns it into a same-day deal, and uses
+Klaviyo to tell nearby customers who want it.
+
+Built for the Klaviyo Winter '27 Hackathon, Track 1 (Extend the platform).
+
+## The problem
+
+By the time a restaurant knows what is left over, it is closing and too late to sell it. Staff
+are too busy in the afternoon to estimate leftovers and message customers by hand. A forecast
+gives them several hours to sell that food, and customers get a cheaper meal.
+
+## How it works
+
+1. **Forecast.** A gradient boosting model predicts leftover units per item from the weekday,
+   weather, events, amount prepped, sales so far today and the last week's results.
+2. **Deal.** Items with at least 5 predicted leftovers become deals. The discount is 30% with
+   six or more hours to close and rises to 60% at close.
+3. **Match.** Each subscriber gets at most one deal per day: within their chosen distance,
+   suitable for their diet, favorite cuisines first, then nearest.
+4. **Message.** The app sends Klaviyo a `Surplus Deal Available` event for each match. A
+   Klaviyo flow turns the event into an email.
+5. **Claim.** The customer claims on a web page. The app sends a `Deal Claimed` event and
+   updates `meals_saved` on their Klaviyo profile.
+
+Offers and claims are saved locally before they go to Klaviyo. If Klaviyo is unreachable, the
+next forecast run sends whatever is still waiting, using the same event ID each time.
+
+### Forecast accuracy
+
+Average error in units per item, tested on the latest 21 days after training on earlier days
+only. The baseline guesses the same leftovers as the same weekday last week.
+
+| Data seed | Model | Baseline |
+|---|---|---|
+| 7 | 3.29 | 8.61 |
+| 8 | 2.67 | 8.94 |
+| 9 | 3.18 | 8.21 |
+
+All data is synthetic, so these numbers show that the method works on simulated demand. They
+are not evidence of accuracy at a real restaurant.
+
+Reproduce with `python -m second_plate.model.forecast`.
+
+## Run it locally
+
+Needs Python 3.13. On Windows:
+
+```
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env
+uvicorn second_plate.web.main:app
+```
+
+On macOS or Linux use `source .venv/bin/activate` and `cp`. Then open http://127.0.0.1:8000.
+
+The app runs without a Klaviyo key, but no messages go out. To connect Klaviyo:
+
+1. In a Klaviyo **test account**, create a private API key with the `events:write` and
+   `profiles:write` scopes.
+2. Put the key and your own email address in `.env`.
+3. Run `python -m second_plate.klaviyo.sync` to create the subscriber profiles.
+4. Restart the app and run the forecast once, so the `Surplus Deal Available` metric exists.
+5. In Klaviyo, create a flow triggered by that metric. Add a profile filter for
+   `demo_recipient` is true, so only your own inbox is emailed. Add an email that uses the
+   event properties, then set the flow live.
+
+Each person is messaged once a day. To start over, stop the app and delete `second_plate.db`.
+The console has no login, so keep it on your own machine.
+
+Run the tests with `pytest`.
+
+## How AI was used
+
+Claude Code helped write the code, tests and this README. CodeRabbit reviewed the changes. The
+forecast itself is a scikit-learn model, not a language model.

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Console | Second Plate{% endblock %}
+{% block body %}
+<header>
+  <div><h1>Second Plate</h1><p class="soft">Sell today's surplus before close.</p></div>
+  <form method="post" action="/forecast"><button>Run 2 PM forecast</button></form>
+</header>
+{% if not connected %}<p class="notice" role="status">Klaviyo is not connected. Deals are saved here but no messages go out. Add KLAVIYO_API_KEY to .env and restart.</p>
+{% elif waiting %}<p class="notice" role="status">{{ waiting }} updates have not reached Klaviyo yet. Run the forecast again to retry.</p>{% endif %}
+<dl class="stats">
+  <div><dt>Meals saved</dt><dd>{{ stats.meals_saved }}</dd></div>
+  <div><dt>Money recovered</dt><dd>${{ "%.2f"|format(stats.money_recovered) }}</dd></div>
+  <div><dt>Offers made</dt><dd>{{ stats.offers }}</dd></div>
+  <div><dt>Claim rate</dt><dd>{{ "%.0f"|format(stats.claim_rate * 100) }}%</dd></div>
+</dl>
+<h2>Today's deals</h2>
+{% if deals %}
+<div class="scroll"><table>
+  <thead><tr><th>Restaurant</th><th>Item</th><th class="num">Predicted left over</th><th class="num">Price</th><th class="num">Deal</th><th class="num">Unclaimed</th></tr></thead>
+  <tbody>{% for d in deals %}<tr><td>{{ d.restaurant }}</td><td>{{ d.item }}</td><td class="num">{{ d.meals_available }}</td>
+  <td class="num">${{ "%.2f"|format(d.original_price) }}</td><td class="num">${{ "%.2f"|format(d.deal_price) }}</td><td class="num">{{ d.meals_left }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<h2>Who was matched</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Subscriber</th><th>Deal</th><th>Status</th><th>Claim page</th></tr></thead>
+  <tbody>{% for o in offers %}<tr><td>{{ o.name }}</td><td>{{ o.item }}, {{ o.restaurant }}</td>
+  <td>{{ "Claimed" if o.claimed else "Sent to Klaviyo" if o.sent else "Not sent" }}</td><td><a href="/claim/{{ o.token }}" aria-label="Open claim page for {{ o.name }}">Open</a></td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p class="soft">No deals yet today. Run the forecast to see what is likely to be left over.</p>{% endif %}
+{% endblock %}

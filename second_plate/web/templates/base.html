@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Second Plate{% endblock %}</title>
+<style>
+  :root { --ink:#1f2a24; --soft:#5b675f; --line:#dde3dc; --paper:#f7f8f4; --green:#1d6b45; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,sans-serif }
+  main { max-width:960px; margin:0 auto; padding:32px 20px 64px }
+  h1 { font-size:1.75rem; margin:0 } h2 { font-size:1.15rem; margin:36px 0 10px }
+  p { margin:6px 0 } .soft { color:var(--soft) }
+  header { display:flex; flex-wrap:wrap; gap:16px; justify-content:space-between; align-items:center }
+  button { background:var(--green); color:#fff; border:0; border-radius:8px; padding:12px 20px; font:600 1rem system-ui; cursor:pointer }
+  button:hover { background:#155235 } button:focus-visible, a:focus-visible { outline:3px solid #e0a526; outline-offset:2px }
+  a { color:var(--green) }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:28px 0 0 }
+  .stats div, .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px }
+  .stats dt { color:var(--soft); font-size:.9rem } .stats dd { margin:0; font-size:1.7rem; font-weight:650 }
+  .scroll { overflow-x:auto; background:#fff; border:1px solid var(--line); border-radius:10px }
+  table { width:100%; border-collapse:collapse } th,td { text-align:left; padding:10px 14px; white-space:nowrap }
+  th { color:var(--soft); font-size:.85rem; font-weight:600 } tbody tr { border-top:1px solid var(--line) }
+  .num { text-align:right; font-variant-numeric:tabular-nums }
+  .notice { background:#fff6dc; border:1px solid #ecd48b; border-radius:8px; padding:10px 14px; margin-top:20px }
+  .card { max-width:440px; margin:6vh auto 0; padding:28px } .price { font-size:2rem; font-weight:700; margin:14px 0 }
+  .price s { font-size:1.1rem; font-weight:400; color:var(--soft) } .card button { width:100%; margin-top:16px }
+</style>
+</head>
+<body><main>{% block body %}{% endblock %}</main></body>
+</html>
