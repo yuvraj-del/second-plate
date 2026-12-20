@@ -98,6 +98,22 @@ The console has no login, so keep it on your own machine.
 
 Run the tests with `pytest`.
 
+## Third-party materials
+
+All code in this repository was written for this project during the challenge period. It uses:
+
+| Material | Use | License |
+|---|---|---|
+| [Klaviyo REST API](https://developers.klaviyo.com/) | Profiles, events and the email flow | Klaviyo terms |
+| FastAPI, Uvicorn, Jinja2, python-multipart | Web app and pages | MIT, BSD-3-Clause, BSD-3-Clause, Apache-2.0 |
+| pandas, scikit-learn | Synthetic data and the forecast model | BSD-3-Clause |
+| httpx, python-dotenv | Klaviyo calls and settings | BSD-3-Clause |
+| pytest | Tests | MIT |
+| [ReFED fact sheet](https://refed.org/uploads/by-sector-foodservice-1.pdf) | The food waste figure above | Cited, not copied |
+| Claude Code (Anthropic), CodeRabbit | AI tools, see below | Tool output only |
+
+The restaurants, menus, sales and customers are synthetic, made by `second_plate/data`.
+
 ## How AI was used
 
 Claude Code helped write the code, tests and this README. CodeRabbit reviewed the changes. The
