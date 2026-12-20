@@ -1,19 +1,26 @@
 {% extends "base.html" %}
 {% block title %}{{ offer.item }} | Second Plate{% endblock %}
 {% block body %}
-<section class="card">
-  <p class="soft">{{ offer.restaurant }}</p>
-  <h1>{{ offer.item }}</h1>
-  <p class="price">${{ "%.2f"|format(offer.deal_price) }} <s><span class="soft">${{ "%.2f"|format(offer.original_price) }}</span></s></p>
-  {% if expired %}
-  <p role="status"><strong>This deal has ended.</strong> Deals last one day. We'll let you know about the next one.</p>
-  {% elif offer.claimed %}
-  <p role="status"><strong>It's yours.</strong> Pick it up by {{ pickup.strftime("%I:%M %p").lstrip("0") }} today and pay at the counter.</p>
-  {% elif not offer.meals_left %}
-  <p role="status"><strong>Sold out.</strong> Someone claimed the last one. We'll let you know about the next deal.</p>
-  {% else %}
-  <p>{{ offer.meals_left }} left. Pick up by {{ pickup.strftime("%I:%M %p").lstrip("0") }} today.</p>
-  <form method="post"><button>Claim this meal</button></form>
+{% set by = pickup.strftime("%I:%M %p").lstrip("0") %}
+<section class="ticket">
+  <div>
+    <p class="soft">{{ offer.restaurant }}</p>
+    <h1>{{ offer.item }}</h1>
+    <p class="price">${{ "%.2f"|format(offer.deal_price) }} <s>${{ "%.2f"|format(offer.original_price) }}</s></p>
+    {% if expired %}
+    <p role="status"><strong>This deal has ended.</strong> Deals last one day. We'll let you know about the next one.</p>
+    {% elif offer.claimed %}
+    <p role="status"><strong>It's yours.</strong> Pick it up by {{ by }} today and pay at the counter.</p>
+    {% elif not offer.meals_left %}
+    <p role="status"><strong>Sold out.</strong> Someone claimed the last one. We'll let you know about the next deal.</p>
+    {% else %}
+    <p>{{ offer.meals_left }} left. Pick up by {{ by }} today.</p>
+    <form method="post"><button>Claim this meal</button></form>
+    <p class="soft">Pay at the counter when you pick it up.</p>
+    {% endif %}
+  </div>
+  {% if offer.claimed and not expired %}
+  <div class="stub"><p>Your pickup code</p><span class="code">{{ offer.pickup_code }}</span><p>Show this to the staff.</p></div>
   {% endif %}
 </section>
 {% endblock %}

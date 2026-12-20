@@ -8,6 +8,10 @@ Built for the Klaviyo Winter '27 Hackathon, Track 1 (Extend the platform).
 
 ## The problem
 
+US foodservice generated 12.5 million tons of surplus food in 2024, worth $156 billion
+([ReFED](https://refed.org/uploads/by-sector-foodservice-1.pdf)). Much of that is left on plates.
+Second Plate goes after the part a restaurant can still sell: food that was prepped but not ordered.
+
 By the time a restaurant knows what is left over, it is closing and too late to sell it. Staff
 are too busy in the afternoon to estimate leftovers and message customers by hand. A forecast
 gives them several hours to sell that food, and customers get a cheaper meal.
@@ -24,6 +28,8 @@ gives them several hours to sell that food, and customers get a cheaper meal.
    Klaviyo flow turns the event into an email.
 5. **Claim.** The customer claims on a web page. The app sends a `Deal Claimed` event and
    updates `meals_saved` on their Klaviyo profile.
+6. **Pickup.** The claim page shows a pickup code, and the same code appears in the console so
+   staff can check it.
 
 Offers and claims are saved locally before they go to Klaviyo. If Klaviyo is unreachable, the
 next forecast run sends whatever is still waiting, using the same event ID each time.
@@ -80,14 +86,7 @@ Claim links use `BASE_URL`, which is your own machine by default, so open the em
 | Profile filter | `demo_recipient` is true, so only your own inbox is emailed |
 | Step | One email, no delay, "Skip recently emailed profiles" off |
 | Subject | `{{ event.items.0 }} for {% currency_format event.deal_price %} at {{ event.restaurant }}` |
-| Button link | `{{ event.claim_url }}` |
-
-Email body:
-
-```
-{{ event.restaurant }} has {{ event.meals_available }} {{ event.items.0 }} left today.
-Yours for {% currency_format event.deal_price %} instead of {% currency_format event.original_price %}. Pick up by 9 PM tonight.
-```
+| Content | One HTML block holding [second_plate/klaviyo/email.html](second_plate/klaviyo/email.html), above the default footer |
 
 The 24 fake subscribers have an ID and a name but no email address, so they cannot be emailed.
 Klaviyo accepts events for `@example.com` addresses but silently drops them, so those do not

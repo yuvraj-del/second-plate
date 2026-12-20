@@ -49,11 +49,12 @@ def create_app(store, klaviyo, base_url):
 
     @app.get("/")
     def console(request: Request):
-        day = date.today().isoformat()
+        today = date.today()
+        day = today.isoformat()
         people = {p["person"]: p["name"] for p in subscribers(DEMO_EMAIL)}
         offers = [{**o, "name": people.get(o["person"], "Subscriber")} for o in store.offers(day)]
         return templates.TemplateResponse(request, "console.html", {
-            "deals": store.deals(day), "offers": offers, "stats": store.stats(),
+            "today": today, "deals": store.deals(day), "offers": offers, "stats": store.stats(),
             "connected": klaviyo is not None,
             "waiting": len(store.unsent_offers(day)) + len(store.unsynced_claims())})
 

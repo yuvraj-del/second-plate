@@ -1,0 +1,9 @@
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-family:'Segoe UI',Helvetica,Arial,sans-serif;color:#1b2620;">
+<tr><td style="background:#17513a;color:#ffffff;padding:16px 28px;font-size:18px;font-weight:bold;">Second Plate</td></tr>
+<tr><td style="padding:30px 28px 6px;font-size:16px;color:#55625a;">{{ event.restaurant }}</td></tr>
+<tr><td style="padding:0 28px;font-size:30px;line-height:36px;font-weight:bold;">{{ event.items.0 }}</td></tr>
+<tr><td style="padding:12px 28px;font-size:34px;line-height:40px;font-weight:bold;">{% currency_format event.deal_price %} <span style="font-size:18px;font-weight:normal;color:#55625a;text-decoration:line-through;">{% currency_format event.original_price %}</span></td></tr>
+<tr><td style="padding:4px 28px 22px;font-size:16px;line-height:25px;">The kitchen made more than it expects to sell today. {{ event.meals_available }} are available, first come, first served. Pick up by 9 PM tonight.</td></tr>
+<tr><td style="padding:0 28px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#17513a;border-radius:8px;"><a href="{{ event.claim_url }}" style="display:inline-block;padding:15px 30px;font-size:17px;font-weight:bold;color:#ffffff;text-decoration:none;">Claim this meal</a></td></tr></table></td></tr>
+<tr><td style="padding:14px 28px 30px;font-size:14px;color:#55625a;">Pay at the counter when you pick it up.</td></tr>
+</table>

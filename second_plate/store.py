@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS offers (
     sent INTEGER NOT NULL DEFAULT 0, claimed INTEGER NOT NULL DEFAULT 0,
     claim_synced INTEGER NOT NULL DEFAULT 0, UNIQUE (day, person));
 """
-OFFER = """SELECT o.token, o.day, o.person, o.sent, o.claimed, d.restaurant, d.item, d.original_price,
+OFFER = """SELECT o.token, upper(substr(o.token, 1, 6)) pickup_code, o.day, o.person, o.sent, o.claimed, d.restaurant, d.item, d.original_price,
     d.deal_price, d.meals_available, d.meals_left, d.pickup_until
     FROM offers o JOIN deals d ON d.id = o.deal_id """
 
@@ -61,7 +61,7 @@ class Store:
         return self._query("SELECT * FROM deals WHERE day = ? ORDER BY meals_available DESC", (day,))
 
     def offers(self, day):
-        return self._query(OFFER + "WHERE o.day = ? ORDER BY o.rowid", (day,))
+        return self._query(OFFER + "WHERE o.day = ? ORDER BY o.claimed DESC, o.rowid", (day,))
 
     def offer(self, token):
         return next(iter(self._query(OFFER + "WHERE o.token = ?", (token,))), None)

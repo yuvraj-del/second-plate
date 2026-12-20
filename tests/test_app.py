@@ -49,6 +49,10 @@ def who(event):
     return person
 
 
+def pickup_codes(page):
+    return re.findall(r'class="code">([^<]*)<', page)
+
+
 def first_claim_path(net):
     return net.events("Surplus Deal Available")[0]["properties"]["claim_url"].removeprefix(
         "http://testserver")
@@ -95,6 +99,16 @@ def test_claim_is_recorded_once_and_sent_to_klaviyo(web, net, store):
     assert stats["money_recovered"] == claimed[0]["properties"]["deal_price"]
     profile = [b for b in net.bodies if b["type"] == "profile"][-1]["attributes"]
     assert profile["properties"]["meals_saved"] == 1
+
+
+def test_pickup_code_appears_only_after_claiming_and_matches_the_console(web, net, store):
+    web.post("/forecast")
+    path = first_claim_path(net)
+    code = path.removeprefix("/claim/")[:6].upper()
+    assert pickup_codes(web.get(path).text) == []
+    assert pickup_codes(web.get("/").text) == [""] * len(net.events("Surplus Deal Available"))
+    assert pickup_codes(web.post(path).text) == [code]
+    assert code in pickup_codes(web.get("/").text)
 
 
 def test_claim_survives_klaviyo_outage(web, net, store):
