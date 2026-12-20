@@ -65,15 +65,36 @@ The app runs without a Klaviyo key, but no messages go out. To connect Klaviyo:
 2. Put the key and your own email address in `.env`.
 3. Run `python -m second_plate.klaviyo.sync` to create the subscriber profiles.
 4. Restart the app and run the forecast once, so the `Surplus Deal Available` metric exists.
-5. In Klaviyo, create a flow triggered by that metric. Add a profile filter for
-   `demo_recipient` is true, so only your own inbox is emailed. Add an email that uses the
-   event properties, then set the flow live.
+5. Build the email flow below and set it live.
+6. Offers already sent today will not trigger the new flow. Stop the app, delete
+   `second_plate.db`, start the app and run the forecast again. The email should arrive
+   within a minute or so; check spam, because a Gmail sender address is often filtered.
+
+Claim links use `BASE_URL`, which is your own machine by default, so open the email there.
+
+### The Klaviyo flow
+
+| Setting | Value |
+|---|---|
+| Trigger | Metric `Surplus Deal Available`, re-entry allowed |
+| Profile filter | `demo_recipient` is true, so only your own inbox is emailed |
+| Step | One email, no delay, "Skip recently emailed profiles" off |
+| Subject | `{{ event.items.0 }} for {% currency_format event.deal_price %} at {{ event.restaurant }}` |
+| Button link | `{{ event.claim_url }}` |
+
+Email body:
+
+```
+{{ event.restaurant }} has {{ event.meals_available }} {{ event.items.0 }} left today.
+Yours for {% currency_format event.deal_price %} instead of {% currency_format event.original_price %}. Pick up by 9 PM tonight.
+```
 
 The 24 fake subscribers have an ID and a name but no email address, so they cannot be emailed.
 Klaviyo accepts events for `@example.com` addresses but silently drops them, so those do not
 work as test data.
 
 Each person is messaged once a day. To start over, stop the app and delete `second_plate.db`.
+That also deletes the totals and any claims still waiting to reach Klaviyo.
 The console has no login, so keep it on your own machine.
 
 Run the tests with `pytest`.
