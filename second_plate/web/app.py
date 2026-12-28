@@ -1,6 +1,6 @@
 """Restaurant console and customer claim page.
 
-ponytail: the console has no login, so run it on localhost only; add auth before hosting it.
+The console has no login, so run it on localhost only; add auth before hosting it.
 """
 import logging
 from datetime import date, datetime, time
@@ -26,7 +26,7 @@ CUTOFF, CLOSE = time(14), time(21)
 
 def run_forecast(day):
     """Today's 2 PM predictions, from a model trained on the 90 days before."""
-    # ponytail: the clock is simulated as 2 PM so the demo works at any hour
+    # The clock is simulated as 2 PM so the demo works at any hour
     history = generate(days=91, end=day)
     today = history["date"].max()
     return predict(train(history[history["date"] < today]), history, today)
