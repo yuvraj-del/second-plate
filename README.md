@@ -1,5 +1,7 @@
 # Second Plate
 
+[![Tests](https://github.com/yuvraj-del/second-plate/actions/workflows/tests.yml/badge.svg)](https://github.com/yuvraj-del/second-plate/actions/workflows/tests.yml)
+
 **Helps restaurants sell today's surplus food before they close.** At 2 PM it predicts what each kitchen will have left, turns it into a same-day deal, and uses Klaviyo to tell nearby customers who want it.
 
 ![Running the forecast, claiming a meal and seeing the pickup code](docs/demo.gif)
